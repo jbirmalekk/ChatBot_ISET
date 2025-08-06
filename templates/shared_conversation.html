@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conversation Partagée</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #1a202c 0%, #2c7a7b 100%);
+            font-family: 'Roboto', sans-serif;
+            color: #2d3748;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .chat-container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 2rem auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+            padding: 2rem;
+        }
+        .message {
+            padding: 1rem;
+            border-radius: 10px;
+            max-width: 80%;
+            font-size: 1rem;
+            line-height: 1.5;
+            margin-bottom: 1rem;
+        }
+        .user-message {
+            background: #38b2ac;
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 0;
+        }
+        .bot-message {
+            background: #4a5568;
+            color: white;
+            margin-right: auto;
+            border-bottom-left-radius: 0;
+        }
+        .message img {
+            max-width: 300px;
+            border-radius: 10px;
+            margin-top: 0.5rem;
+            border: 2px solid #e2e8f0;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <h1 class="text-2xl font-bold mb-4">Conversation Partagée</h1>
+        {% for msg in history %}
+            <div class="message {% if msg.isUser %}user-message{% else %}bot-message{% endif %}">
+                {% if msg.isImage %}
+                    <img src="{{ msg.content }}" alt="Image partagée">
+                {% else %}
+                    {{ msg.content }}
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+</body>
+</html>

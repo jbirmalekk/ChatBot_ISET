@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Chatbot Département Informatique</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f2f2f2;
+            margin: 0;
+            padding: 0;
+        }
+        .chat-container {
+            max-width: 700px;
+            margin: 50px auto;
+            background: #fff;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        .chat-box {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f7f7f7;
+            border-radius: 8px;
+            min-height: 150px;
+        }
+        .user-message {
+            background-color: #DCF8C6;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            text-align: right;
+        }
+        .bot-message {
+            background-color: #e9e9eb;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            text-align: left;
+        }
+        form {
+            display: flex;
+            margin-top: 20px;
+            gap: 10px;
+            flex-direction: column;
+        }
+        input[type="text"] {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            outline: none;
+            width: 100%;
+        }
+        select {
+            padding: 8px;
+            border-radius: 20px;
+            border: 1px solid #ccc;
+            width: 100%;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .info-block {
+            margin-top: 15px;
+            font-size: 0.9em;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+
+<div class="chat-container">
+    <h1>🤖 Chatbot Département Informatique</h1>
+
+    <div class="chat-box">
+        {% if user_input %}
+            <div class="user-message">{{ user_input }}</div>
+        {% endif %}
+        {% if response %}
+            <div class="bot-message">{{ response }}</div>
+        {% endif %}
+        {% if urls %}
+            <div class="info-block">
+                <strong>🔗 Liens utiles :</strong>
+                <ul>
+                    {% for link in urls %}
+                        <li><a href="{{ link }}" target="_blank">{{ link }}</a></li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+        {% if tokens %}
+            <div class="info-block">
+                <strong>🧠 Tokens :</strong> {{ tokens }}
+            </div>
+        {% endif %}
+        {% if stemmed %}
+            <div class="info-block">
+                <strong>🔍 Mots Stemmés :</strong> {{ stemmed }}
+            </div>
+        {% endif %}
+        {% if not response %}
+            <p style="text-align:center; color: #999;">Posez-moi une question sur le Département Informatique !</p>
+        {% endif %}
+    </div>
+
+    <form method="POST">
+        <input type="text" name="question" placeholder="Tapez votre question ici..." required>
+        <select name="mode">
+            <option value="cosine">Cosine Similarity</option>
+            <option value="knn">KNN (Plus proche voisin)</option>
+            <option value="svm">SVM (Intention)</option>
+            <option value="nb">Naive Bayes (Intention)</option>
+        </select>
+        <button type="submit">Envoyer</button>
+    </form>
+</div>
+
+</body>
+</html>

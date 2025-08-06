@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChatBot Interface</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #1a202c 0%, #2c7a7b 100%);
+            font-family: 'Roboto', sans-serif;
+            color: #2d3748;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .chat-container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 2rem auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+            height: 85vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .chat-header {
+            padding: 1.5rem;
+            background: #edf2f7;
+            border-radius: 15px 15px 0 0;
+            font-size: 1.5rem;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        .chat-header a, .chat-header button {
+            color: #38b2ac;
+            text-decoration: none;
+            font-size: 1rem;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+        .chat-header a:hover, .chat-header button:hover {
+            background: #38b2ac;
+            color: white;
+        }
+        .chat-messages {
+            flex: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #38b2ac #edf2f7;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .chat-messages::-webkit-scrollbar {
+            width: 8px;
+        }
+        .chat-messages::-webkit-scrollbar-track {
+            background: #edf2f7;
+        }
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #38b2ac;
+            border-radius: 4px;
+        }
+        .message {
+            padding: 1rem;
+            border-radius: 10px;
+            max-width: 80%;
+            font-size: 1rem;
+            line-height: 1.5;
+            animation: fadeIn 0.3s ease;
+            word-wrap: break-word;
+        }
+        .user-message {
+            background: #38b2ac;
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 0;
+        }
+        .bot-message {
+            background: #4a5568;
+            color: white;
+            margin-right: auto;
+            border-bottom-left-radius: 0;
+        }
+        .message img {
+            max-width: 300px;
+            border-radius: 10px;
+            margin-top: 0.5rem;
+            border: 2px solid #e2e8f0;
+        }
+        .chat-input {
+            display: flex;
+            padding: 1.5rem;
+            background: #edf2f7;
+            border-radius: 0 0 15px 15px;
+            gap: 0.5rem;
+            border-top: 2px solid #e2e8f0;
+        }
+        .chat-input input[type="text"] {
+            flex: 1;
+            padding: 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            outline: none;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        .chat-input input[type="text"]:focus {
+            border-color: #38b2ac;
+        }
+        .chat-input button, .chat-input label {
+            padding: 1rem;
+            background: #38b2ac;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 50px;
+        }
+        .chat-input button:hover, .chat-input label:hover {
+            background: #2c7a7b;
+            transform: translateY(-2px);
+        }
+        .chat-input button:active, .chat-input label:active {
+            transform: translateY(0);
+        }
+        .recording {
+            background: #e53e3e !important;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .tooltip {
+            position: relative;
+        }
+        .tooltip:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2d3748;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            font-size: 0.875rem;
+            white-space: nowrap;
+            z-index: 10;
+            margin-bottom: 5px;
+        }
+        .loading {
+            display: none;
+            margin: 1rem 0;
+            text-align: center;
+            color: #4a5568;
+        }
+        .loading.active {
+            display: block;
+        }
+        .typing-indicator {
+            display: flex;
+            gap: 0.3rem;
+            padding: 0.5rem;
+            background: #4a5568;
+            border-radius: 10px;
+            width: fit-content;
+        }
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            animation: typing 1s infinite;
+        }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes typing {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        .download-btn:hover {
+            background-color: #1a5f5e;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <span>ChatBot Assistant</span>
+            <div>
+                <span id="languageIndicator" class="text-sm text-gray-600"></span>
+                <button id="historyBtn" class="tooltip" data-tooltip="Voir l'historique">Historique</button>
+                <button id="shareBtn" class="tooltip" data-tooltip="Partager la conversation">Partager</button>
+                <a href="/logout">Déconnexion</a>
+            </div>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="message bot-message">
+                Bonjour et bienvenue à ISET ChatBot, comment puis-je vous aider ?
+            </div>
+        </div>
+        <div class="loading" id="loading">
+            <div class="typing-indicator">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            </div>
+        </div>
+        <div class="chat-input">
+            <button id="newConversationBtn" class="tooltip" data-tooltip="Nouvelle conversation">
+                <i class="fas fa-plus"></i>
+            </button>
+            <input type="text" id="userInput" placeholder="Tapez votre message..." autocomplete="off">
+            <label for="fileInput" class="tooltip" data-tooltip="Importer un fichier">
+                <i class="fas fa-file-upload"></i>
+                <input type="file" id="fileInput" style="display: none;">
+            </label>
+            <label for="imageInput" class="tooltip" data-tooltip="Importer une image">
+                <i class="fas fa-camera"></i>
+                <input type="file" id="imageInput" accept="image/*" style="display: none;">
+            </label>
+            <button id="recordBtn" class="tooltip" data-tooltip="Enregistrer un message vocal">
+                <i class="fas fa-microphone"></i>
+            </button>
+            <button id="sendBtn" class="tooltip" data-tooltip="Envoyer">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const chatMessages = document.getElementById('chatMessages');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const recordBtn = document.getElementById('recordBtn');
+        const fileInput = document.getElementById('fileInput');
+        const imageInput = document.getElementById('imageInput');
+        const historyBtn = document.getElementById('historyBtn');
+        const shareBtn = document.getElementById('shareBtn');
+        const newConversationBtn = document.getElementById('newConversationBtn');
+        const loading = document.getElementById('loading');
+        let isRecording = false;
+        let recognition = null;
+        let enableVoiceResponse = false;
+
+        function addMessage(content, isUser = false, isImage = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user-message' : 'bot-message'}`;
+            if (isImage) {
+                const img = document.createElement('img');
+                img.src = content;
+                img.alt = 'Image envoyée';
+                messageDiv.appendChild(img);
+            } else {
+                messageDiv.textContent = content;
+            }
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            if (!isUser && !isImage && enableVoiceResponse) {
+                speakResponse(content);
+                enableVoiceResponse = false;
+            }
+        }
+
+        function speakResponse(text) {
+            const msg = new SpeechSynthesisUtterance(text);
+            msg.lang = "fr-FR";
+            window.speechSynthesis.speak(msg);
+        }
+
+        function startDictation() {
+            if ('webkitSpeechRecognition' in window) {
+                recognition = new webkitSpeechRecognition();
+                recognition.lang = "fr-FR";
+                recognition.interimResults = false;
+                recognition.maxAlternatives = 1;
+                recognition.onresult = function (event) {
+                    const text = event.results[0][0].transcript;
+                    userInput.value = text;
+                    console.log("Texte reconnu :", text);
+                    stopDictation();
+                    if (text.trim()) {
+                        enableVoiceResponse = true;
+                        sendMessage(text);
+                        userInput.value = '';
+                    }
+                };
+                recognition.onerror = function (event) {
+                    console.error("Erreur de reconnaissance :", event.error);
+                    alert("Erreur de reconnaissance vocale : " + event.error);
+                    stopDictation();
+                };
+                recognition.onend = function () {
+                    stopDictation();
+                };
+                recognition.start();
+                recordBtn.classList.add('recording');
+                isRecording = true;
+            } else {
+                alert("La reconnaissance vocale n'est pas prise en charge dans ce navigateur.");
+            }
+        }
+
+        function stopDictation() {
+            if (recognition) {
+                recognition.stop();
+                recognition = null;
+            }
+            recordBtn.classList.remove('recording');
+            isRecording = false;
+        }
+
+        async function sendMessage(message = null, file = null, image = null) {
+            const formData = new FormData();
+            if (message) formData.append('message', message);
+            if (file) formData.append('file', file);
+            if (image) formData.append('image', image);
+            loading.classList.add('active');
+            try {
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+                if (data.error) {
+                    addMessage('Erreur: ' + data.error, false);
+                    return;
+                }
+                if (data.detected_lang) {
+                    document.getElementById('languageIndicator').textContent = `Langue: ${data.detected_lang === 'fr' ? 'Français' : 'Anglais'}`;
+                }
+                data.messages.forEach(msg => {
+                    if (msg.isImage) {
+                        addMessage(msg.content, msg.isUser, true);
+                    } else {
+                        addMessage(msg.content, msg.isUser);
+                    }
+                });
+            } catch (error) {
+                addMessage('Erreur de connexion au serveur', false);
+            } finally {
+                loading.classList.remove('active');
+            }
+        }
+
+        sendBtn.addEventListener('click', () => {
+            const message = userInput.value.trim();
+            if (message) {
+                sendMessage(message);
+                userInput.value = '';
+            }
+        });
+
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                const message = userInput.value.trim();
+                if (message) {
+                    sendMessage(message);
+                    userInput.value = '';
+                }
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                sendMessage(null, file);
+            }
+        });
+
+        imageInput.addEventListener('change', async function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const formData = new FormData();
+                formData.append('image', file);
+                const imageUrl = URL.createObjectURL(file);
+                const imageMessage = document.createElement('div');
+                imageMessage.className = 'message user-message';
+                imageMessage.innerHTML = `<img src="${imageUrl}" alt="Image uploadée">`;
+                chatMessages.appendChild(imageMessage);
+                loading.classList.add('active');
+                try {
+                    const response = await fetch('/chat', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    const data = await response.json();
+                    if (data.detected_lang) {
+                        document.getElementById('languageIndicator').textContent = `Langue: ${data.detected_lang === 'fr' ? 'Français' : 'Anglais'}`;
+                    }
+                    data.messages.forEach(msg => {
+                        if (!msg.isUser) {
+                            const botMessage = document.createElement('div');
+                            botMessage.className = 'message bot-message';
+                            botMessage.textContent = msg.content.replace('Bot: ', '');
+                            chatMessages.appendChild(botMessage);
+                        }
+                    });
+                } catch (error) {
+                    console.error('Erreur:', error);
+                    const errorMessage = document.createElement('div');
+                    errorMessage.className = 'message bot-message';
+                    errorMessage.textContent = "Désolé, une erreur s'est produite lors du traitement de l'image.";
+                    chatMessages.appendChild(errorMessage);
+                } finally {
+                    loading.classList.remove('active');
+                    imageInput.value = '';
+                }
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+        });
+
+        recordBtn.addEventListener('click', () => {
+            if (!isRecording) {
+                startDictation();
+            } else {
+                stopDictation();
+            }
+        });
+
+        historyBtn.addEventListener('click', async () => {
+            try {
+                const response = await fetch('/history');
+                const data = await response.json();
+                if (data.error) {
+                    alert('Erreur: ' + data.error);
+                    return;
+                }
+                chatMessages.innerHTML = '';
+                data.history.forEach(msg => {
+                    if (msg.isImage) {
+                        addMessage(msg.content, msg.isUser, true);
+                    } else {
+                        addMessage(msg.content, msg.isUser);
+                    }
+                });
+                const downloadBtn = document.createElement('button');
+                downloadBtn.textContent = 'Télécharger PDF';
+                downloadBtn.className = 'text-white px-4 py-2 rounded-lg mt-4 mx-auto transition-all duration-300 shadow-md download-btn';
+                downloadBtn.style.backgroundColor = '#2c7a7b';
+                downloadBtn.onclick = () => {
+                    window.location.href = '/generate_pdf';
+                };
+                chatMessages.appendChild(downloadBtn);
+            } catch (error) {
+                alert('Erreur lors de la récupération de l\'historique');
+            }
+        });
+
+        shareBtn.addEventListener('click', async () => {
+            try {
+                const response = await fetch('/share_conversation', {
+                    method: 'POST'
+                });
+                const data = await response.json();
+                if (data.share_url) {
+                    navigator.clipboard.writeText(data.share_url);
+                    alert('URL de la conversation copiée dans le presse-papiers !');
+                } else {
+                    alert('Erreur lors de la génération de l\'URL');
+                }
+            } catch (error) {
+                alert('Erreur lors du partage de la conversation');
+            }
+        });
+
+        newConversationBtn.addEventListener('click', async () => {
+            try {
+                const response = await fetch('/new_conversation', {
+                    method: 'POST'
+                });
+                const data = await response.json();
+                if (data.error) {
+                    alert('Erreur: ' + data.error);
+                    return;
+                }
+                chatMessages.innerHTML = '';
+                addMessage('Bonjour et bienvenue à ISET ChatBot, comment puis-je vous aider ?', false);
+                alert('Nouvelle conversation démarrée !');
+            } catch (error) {
+                console.error('Erreur détaillée:', error);
+                alert('Erreur lors du démarrage d\'une nouvelle conversation: ' + error.message);
+            }
+        });
+
+        window.addEventListener('load', () => {
+            userInput.focus();
+        });
+    </script>
+</body>
+</html>
